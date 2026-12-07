@@ -1,51 +1,84 @@
-# Current Progress
-This is the current progress of the A2 MEDIART213 assignment, and eventually a full fledge portfolio for Michelle Clark
+# What is This?
+This is the source code for a website portfolio for Michelle Clark.
+A portfolio website built as a walkable, retro strip mall. Each "store" is its own page or project.
 
+Go to: https://michelleclark.vercel.app/ to view the active website
+
+## Folder structure
+
+```text
+/
+├── homepage.html              # The mall corridor (entry point of the site)
+├── homepageStyle.css          # Styles for the homepage
+├── mall.js                    # Sideways walking, directory, and static overlay
+│
+├── assets/                    # Shared media and source files
+│   ├── images/                # Site images (headshot, textures, etc.)
+│   ├── 3DprojectMedia/      # Renders, screenshots and videos of 3D work
+│   ├── models/                # 3D model files
+│   └── processing codes/      # Processing / p5.js sketches
+│       ├── project1/
+│       ├── project2/
+│       ├── project3/
+│       ├── project4/
+│       ├── project5/
+│       ├── project6/
+│       └── startingPoint/
+│
+└── stores/                    # One folder per store (page) in the mall
+    ├── informationStore/      # Information Booth: about me
+    │   ├── information.html
+    │   ├── informationStyle.css
+    │   ├── information.js             # Draggable corkboard papers
+    │   ├── informationRoom3D.css      # 3D room styling
+    │   └── informationRoom3D.js       # 3D room: board, newspaper stand, desk
+    │
+    ├── internetStore/         # Internet Shack: Media Arts 213 projects
+    │   ├── mediart213.html
+    │   ├── mediart213Style.css
+    │   ├── mediart213Desktop.js       # Desktop windows and apps
+    │   ├── mediart213Room3D.css
+    │   ├── mediart213Room3D.js        # 3D desk and computer scene
+    │   ├── memoriesLaunch.js
+    │   ├── memoriesPlayer.html
+    │   └── Projects/
+    │       ├── week1.html             # Future Vision
+    │       ├── week1Style.css            
+    │       └── A2/                    # Older version of the site (A2 Future Telling)
+    │           └── ...                # Mirrors the main layout; paths are relative to A2
+    ├── toyStore/             # Block's Toy Store: 3D modeling class projects
+    │   ├── toy.css
+    │   ├── toy.html
+    │   └── toy.js
+    └── videoStore/           # Video Rental: Computer Graphics class projects
+        ├── video.css
+        ├── video.html
+        └── video.js
+```
+
+## How it fits together
+
+- **Homepage:** `homepage.html` links to each store in `stores/`.
+- **Stores:** each folder in `stores/` is self-contained, with its own HTML, CSS and JS.
+- **Assets:** shared images, models and sketches live in `assets/` so any store can use them.
+- **Old version:** `stores/internetStore/Projects/A2/` is an archived earlier version of the site. It opens inside the "A2 Future Telling" app on the Internet Shack desktop.
+
+## Running locally
+
+The 3D rooms use ES modules, so open the site through a local server instead of double-clicking the HTML files.
+
+```bash
+python -m http.server 8000
+```
+
+Then visit `http://localhost:8000/homepage.html`.
+
+## Tech
+
+HTML, CSS, JavaScript, [Three.js](https://threejs.org/) (loaded from a CDN), Processing / p5.js.
+
+# Credits
 The site was created by Michelle, Various open source examples, and with help from Perplexity AI.
-Various other help is from the templates given in class, Week 1's template can be seen below
+Various other help is from the templates given in DKU Fall 2026 Class MEDIART 213.
 
-
-# MEDIART213-week1-template
-
-- [ ]  Clone Week1-template from the github link
-- [ ]  Add your own font from [google fonts](https://fonts.google.com) using the @import language and make sure to note how to refer to the font in your css stylesheet
-- [ ]  Change the text and the styling of the text to represent your own “future vision”
-- [ ]  Though headings (h1 -h8) have default styles - they should be chosen based on the level of importance to the text. Consider this a way of embedding meaning into your document.
-- [ ]  “The term [paragraph](https://html.spec.whatwg.org/dev/dom.html#paragraph) as defined in this section is used for more than just the definition of the `[p](https://html.spec.whatwg.org/dev/grouping-content.html#the-p-element)` element. The [paragraph](https://html.spec.whatwg.org/dev/dom.html#paragraph) concept defined here is used to describe how to interpret documents. The `[p](https://html.spec.whatwg.org/dev/grouping-content.html#the-p-element)` element is merely one of several ways of marking up a [paragraph](https://html.spec.whatwg.org/dev/dom.html#paragraph).
-    
-    A paragraph is typically a run of [phrasing content](https://html.spec.whatwg.org/dev/dom.html#phrasing-content-2) that forms a block of text with one or more sentences that discuss a particular topic, as in typography, but can also be used for more general thematic grouping. For instance, an address is also a paragraph, as is a part of a form, a byline, or a stanza in a poem.” From ****[HTML: The Living Standard](https://html.spec.whatwg.org/dev/)****
-        A paragraph is typically a run of [phrasing content](https://html.spec.whatwg.org/dev/dom.html#phrasing-content-2) that forms a block of text with one or more sentences that discuss a particular topic, as in typography, but can also be used for more general thematic grouping. For instance, an address is also a paragraph, as is a part of a form, a byline, or a stanza in a poem.” From ****[HTML: The Living Standard](https://html.spec.whatwg.org/dev/)****
-        
-[HTML Standard, Edition for Web Developers](https://html.spec.whatwg.org/dev/)
-    
-
-| Tag | Description |
-| --- | --- |
-| https://www.w3schools.com/tags/tag_article.asp | Defines independent, self-contained content |
-| https://www.w3schools.com/tags/tag_aside.asp | Defines content aside from the page content |
-| https://www.w3schools.com/tags/tag_details.asp | Defines additional details that the user can view or hide |
-| https://www.w3schools.com/tags/tag_figcaption.asp | Defines a caption for a <figure> element |
-| https://www.w3schools.com/tags/tag_figure.asp | Specifies self-contained content, like illustrations, diagrams, photos, code listings, etc. |
-| https://www.w3schools.com/tags/tag_footer.asp | Defines a footer for a document or section |
-| https://www.w3schools.com/tags/tag_header.asp | Specifies a header for a document or section |
-| https://www.w3schools.com/tags/tag_main.asp | Specifies the main content of a document |
-| https://www.w3schools.com/tags/tag_mark.asp | Defines marked/highlighted text |
-| https://www.w3schools.com/tags/tag_nav.asp | Defines navigation links |
-| https://www.w3schools.com/tags/tag_section.asp | Defines a section in a document |
-| https://www.w3schools.com/tags/tag_summary.asp | Defines a visible heading for a <details> element |
-| https://www.w3schools.com/tags/tag_time.asp | Defines a date/time |
-
-### **Embedded content**
-
-Embedded content is content that imports another resource into the document, or content from another vocabulary that is inserted into the document.
-
-- `[audio](https://html.spec.whatwg.org/dev/media.html#the-audio-element)`
-- `[canvas](https://html.spec.whatwg.org/dev/canvas.html#the-canvas-element)`
-- `[embed](https://html.spec.whatwg.org/dev/iframe-embed-object.html#the-embed-element)`
-- `[iframe](https://html.spec.whatwg.org/dev/iframe-embed-object.html#the-iframe-element)`
-- `[img](https://html.spec.whatwg.org/dev/embedded-content.html#the-img-element)`
-- [MathML `math`](https://www.w3.org/Math/draft-spec/chapter2.html#interf.toplevel)
-- `[object](https://html.spec.whatwg.org/dev/iframe-embed-object.html#the-object-element)`
-- `[picture](https://html.spec.whatwg.org/dev/embedded-content.html#the-picture-element)`
-- [SVG `svg`](https://svgwg.org/svg2-draft/struct.html#SVGElement)
-- `[video](https://html.spec.whatwg.org/dev/media.html#the-video-element)`
+### Last Updated December 8, 2026

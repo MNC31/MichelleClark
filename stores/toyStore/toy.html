@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>Block's Toy Shop</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet" href="toy.css">
+
+  <!-- Google's model-viewer: shows the .glb models so visitors can rotate them -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+</head>
+
+<body>
+
+  <!-- THE 3D ROOM (build in js) -->
+  <div id="viewport">
+    <div id="stage">
+      <div id="room">
+        <div class="face" id="lwall"></div>
+        <div class="face" id="rwall"></div>
+        <div class="face" id="endwall"></div>
+        <div class="face" id="floor"></div>
+        <div class="face" id="ceiling"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Faded film look -->
+  <div id="grain"></div>
+  <div id="vignette"></div>
+
+  <!-- Back to Plaza link (the address is set by HOME_URL in script.js) -->
+  <a id="plaza-btn" href="../../homepage.html">&larr; Back to Plaza</a>
+
+  <!-- Label at the top: which aisle you are in -->
+  <div id="hud"><span id="aisle-name"></span></div>
+
+  <!-- Bottom buttons: turn left, walk forward / back, turn right -->
+  <div id="controls">
+    <button id="turn-left" aria-label="Turn left" title="Turn left">&#8630;</button>
+
+    <div class="move">
+      <button id="go-fwd"  aria-label="Walk forward" title="Forward">&#9650;</button>
+      <button id="go-back" aria-label="Walk back"    title="Back">&#9660;</button>
+    </div>
+
+    <button id="turn-right" aria-label="Turn right" title="Turn right">&#8631;</button>
+  </div>
+
+  <!-- "Coming soon!" message -->
+  <div id="toast" hidden>Coming soon!</div>
+
+  <!-- Pop-up that opens when a project is clicked -->
+  <div id="lightbox" hidden>
+    <div class="lb-card">
+      <button id="lb-close">&times;</button>
+
+      <div class="lb-head">
+        <h2 id="lb-title"></h2>
+        <p class="lb-meta" id="lb-meta"></p>
+      </div>
+
+      <div id="lb-tabs"></div>
+      <div id="lb-media"></div>
+      <p id="lb-desc"></p>
+    </div>
+  </div>
+
+  <!-- TOY MAGAZINE (the read-me) -->
+  <!-- This small button stays on screen so visitors can reopen the magazine -->
+  <button id="mag-btn" aria-label="Open the toy magazine">&#128214; Toy Magazine</button>
+
+  <!-- The magazine pop-up. The pages are filled in by toy.js -->
+  <div id="magazine" hidden>
+    <div class="mag-card">
+      <button id="mag-close" aria-label="Close the magazine">&times;</button>
+      <div id="mag-page"></div>
+      <div class="mag-nav">
+        <button id="mag-prev">&larr; Prev</button>
+        <span id="mag-count"></span>
+        <button id="mag-next">Next &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="toy.js"></script>
+</body>
+
+</html>

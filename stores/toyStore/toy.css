@@ -1,0 +1,724 @@
+/* ---------- 1. COLORS AND PAGE ---------- */
+* { box-sizing: border-box; margin: 0; }
+
+:root {
+  --coral:   #c98a78;
+  --mustard: #d3b46e;
+  --teal:    #7fa8a2;
+  --sky:     #9db6c8;
+  --mint:    #b2c7b3;
+  --cream:   #efe5cf;
+  --plum:    #86697f;
+  --ink:     #4a3d38;
+}
+
+body {
+  background: #1b1612;
+  overflow: hidden;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  color: var(--ink);
+  user-select: none;
+}
+
+/* Warm faded look over everything */
+#viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #241c17;
+  filter: sepia(.2) saturate(.82) contrast(.96);
+}
+
+/* perspective = how strong the 3D depth looks (smaller = stronger) */
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  perspective: 500px;
+}
+
+#room {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.face { position: absolute; }
+
+/* Film grain and dark edges for the nostalgic feel */
+#grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+#vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(40,25,15,.55) 100%);
+}
+
+/* ---------- 2. ROOM SURFACES ---------- */
+.wall {
+  background-color: var(--mint);
+  box-shadow: inset 0 0 160px rgba(70,50,35,.3);
+}
+
+/* Pegboard dots */
+.wall::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(rgba(0,0,0,.12) 2.5px, transparent 3.5px) 0 0 / 28px 28px;
+  pointer-events: none;
+}
+
+/* Colored stripe along the top of each wall */
+.wall::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 14px;
+  background: repeating-linear-gradient(90deg, var(--coral) 0 60px, var(--mustard) 60px 120px, var(--teal) 120px 180px, var(--sky) 180px 240px);
+  pointer-events: none;
+}
+
+.base {                       /* baseboard along the bottom of the walls */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30px;
+  background: #85705f;
+  border-top: 4px solid #a28b78;
+}
+
+#rwall   { background-color: #dccb9a; }
+#endwall { background-color: var(--sky); }
+
+#floor {
+  background: conic-gradient(#e4d8bd 25%, #c3b08f 0 50%, #e4d8bd 0 75%, #c3b08f 0) 0 0 / 100px 100px;
+  box-shadow: inset 0 0 200px rgba(0,0,0,.35);
+}
+
+#ceiling { background: #cdd2cd; }
+
+.tile {                       /* ceiling light panels */
+  position: absolute;
+  background: #f4efd8;
+  box-shadow: 0 0 30px 10px rgba(255,248,215,.5), inset 0 0 0 4px #b3b09c;
+}
+
+/* ---------- 3. WALL PLAQUES (labels only) ---------- */
+.bay {
+  position: absolute;
+  top: 0;
+  width: 560px;
+  height: 200px;
+  pointer-events: none;
+}
+
+.plaque {                     /* "NO.1 - SPACESHIP" label */
+  position: absolute;
+  left: 50%;
+  top: 40px;
+  transform: translateX(-50%);
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  padding: 6px 22px;
+  font: bold 15px "Trebuchet MS", sans-serif;
+  letter-spacing: 2px;
+  box-shadow: 0 3px 0 rgba(0,0,0,.2);
+  white-space: nowrap;
+}
+
+.num {                        /* round number badge */
+  position: absolute;
+  left: 20px;
+  top: 34px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--coral);
+  color: #fff;
+  border: 3px solid var(--ink);
+  display: grid;
+  place-items: center;
+  font: bold 18px "Trebuchet MS", sans-serif;
+  box-shadow: 0 3px 0 rgba(0,0,0,.22);
+}
+
+.bigsign {                    /* "FINAL PROJECT" sign on the end wall */
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--cream);
+  border: 4px solid var(--ink);
+  border-radius: 34px;
+  padding: 10px 34px;
+  font: bold 26px "Trebuchet MS", sans-serif;
+  letter-spacing: 3px;
+  box-shadow: 0 5px 0 rgba(0,0,0,.22);
+  white-space: nowrap;
+}
+
+/* ---------- 4. 3D OBJECTS ---------- */
+
+/* A 3D box: a container plus flat faces (built in script.js) */
+.box3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.bf {                         /* one face of a 3D box */
+  position: absolute;
+  backface-visibility: hidden;
+}
+
+/* Pedestal: SOLID colored sides (each side a slightly different shade) */
+.ped-side {
+  border: 3px solid var(--ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font: bold 14px "Trebuchet MS", sans-serif;
+  line-height: 1.3;
+  box-shadow: inset 0 -14px 0 rgba(0,0,0,.08);
+}
+.ped-side small {
+  display: block;
+  font-weight: normal;
+  font-size: 10px;
+  margin-top: 3px;
+  color: #6d5d52;
+}
+.ped-side:hover { filter: brightness(1.08); }
+.ped-front { background: #f1e7cd; }
+.ped-back  { background: #d8cbab; }
+.ped-right { background: #e6dabc; }
+.ped-left  { background: #dccfae; }
+.ped-top {
+  border: 3px solid var(--ink);
+  background: radial-gradient(circle, #fff6de 0 45%, #e8dcba 46% 100%);
+  cursor: pointer;
+}
+
+/* 3D picture frame: wooden slab with the screenshot in the front face */
+.fr-front {
+  background: #6e5240;
+  border: 3px solid #4a3326;
+  padding: 9px;
+  cursor: pointer;
+}
+.fr-front:hover { filter: brightness(1.08); }
+.fr-front .mat {
+  width: 100%;
+  height: 100%;
+  background: var(--cream);
+  padding: 7px;
+}
+.fr-front .pic {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(45deg, #d4c9ae 0 12px, #e2d8c0 12px 24px);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: bold;
+  color: #75665a;
+  text-align: center;
+  overflow: hidden;
+}
+.fr-front .pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .3s;
+}
+.wood      { background: #6e5240; border: 2px solid #4a3326; }
+.wood-back { background: #54402f; border: 2px solid #4a3326; }
+
+/* 3D old TV: boxy body with the video in the front face */
+.tv-front {
+  background: #c9c0ac;
+  border: 4px solid #857d68;
+  border-radius: 14px;
+  padding: 12px;
+  cursor: pointer;
+}
+.tv-front:hover { filter: brightness(1.08); }
+.tv-front .screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 18px / 14px;
+  overflow: hidden;
+  background: #18211f;
+  display: grid;
+  place-items: center;
+  color: #a5d4c0;
+  font-size: 13px;
+  font-weight: bold;
+  text-align: center;
+  box-shadow: inset 0 0 18px #000;
+}
+.tv-front .screen video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .3s;
+}
+.tv-front .screen::after {    /* scan lines */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(transparent 0 3px, rgba(0,0,0,.18) 3px 4px);
+  pointer-events: none;
+}
+.tv-front.soon .screen {
+  background: repeating-linear-gradient(45deg, #2a2a2a 0 10px, #3a3a3a 10px 20px);
+  color: #fff;
+  font-size: 16px;
+}
+.tv-side { background: #b7ae99; border: 3px solid #857d68; }
+.tv-back { background: #9d957f; border: 3px solid #857d68; }
+.tv-top  { background: #d3cab5; border: 3px solid #857d68; }
+
+/* The real 3D model on top of a pedestal (always turns to face you) */
+.model-wrap {
+  position: absolute;
+  cursor: pointer;
+}
+.model-wrap model-viewer {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  --poster-color: transparent;
+  pointer-events: none;       /* clicks go to the wrapper, which opens the pop-up */
+}
+.model-wrap .fallback {       /* toy drawing shown until the model loads */
+  position: absolute;
+  inset: 40px 40px 10px 40px;
+  filter: drop-shadow(0 6px 4px rgba(0,0,0,.3));
+}
+.model-wrap .fallback svg { width: 100%; height: 100%; }
+.model-wrap.loaded .fallback { display: none; }
+.model-wrap:hover { filter: brightness(1.08); }
+
+.shadow {                     /* soft shadow on the floor */
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(rgba(0,0,0,.3), transparent 70%);
+  pointer-events: none;
+}
+
+/* ---------- 5. BUTTONS AND TOP BAR ---------- */
+#plaza-btn {                  /* Back to Plaza link */
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 6;
+  background: var(--cream);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 30px;
+  padding: 8px 18px;
+  font: bold 14px "Trebuchet MS", sans-serif;
+  text-decoration: none;
+  box-shadow: 0 4px 0 var(--ink);
+}
+#plaza-btn:hover { background: var(--coral); color: #fff; }
+
+#hud {                        /* label at the top: which aisle/wall */
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(246,236,214,.92);
+  border: 3px solid var(--ink);
+  border-radius: 30px;
+  padding: 8px 22px;
+  font: bold 13px "Trebuchet MS", sans-serif;
+  letter-spacing: 1px;
+  z-index: 5;
+  white-space: nowrap;
+}
+
+#controls {                   /* turn and walk buttons */
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  z-index: 5;
+}
+#controls button {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: var(--mustard);
+  font-size: 22px;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 5px 0 var(--ink);
+}
+.move { display: flex; flex-direction: column; gap: 8px; }
+.move button {
+  width: 64px !important;
+  height: 42px !important;
+  border-radius: 22px !important;
+  font-size: 18px !important;
+  background: var(--teal) !important;
+}
+#controls button:hover { background: var(--coral) !important; color: #fff; }
+#controls button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+
+#toast {                      /* "Coming soon!" message */
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  padding: 10px 22px;
+  border-radius: 30px;
+  font-weight: bold;
+  z-index: 20;
+}
+
+/* ---------- 6. POP-UP (LIGHTBOX) ---------- */
+#lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(30,22,18,.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+#lightbox[hidden], #toast[hidden] { display: none; }
+
+.lb-card {
+  background: var(--cream);
+  border: 5px solid var(--ink);
+  border-radius: 14px;
+  padding: 18px;
+  max-width: 900px;
+  width: 94vw;
+  max-height: 94vh;
+  overflow: auto;
+  position: relative;
+}
+
+.lb-head h2 { font-size: 26px; padding-right: 50px; }
+.lb-meta { font-size: 13px; color: #7a5a4a; margin: 2px 0 10px; }
+
+#lb-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+#lb-tabs button {
+  font: bold 13px "Trebuchet MS", sans-serif;
+  border: 3px solid var(--ink);
+  background: #fff;
+  border-radius: 20px;
+  padding: 6px 16px;
+  cursor: pointer;
+}
+#lb-tabs button.on { background: var(--teal); color: #fff; }
+
+#lb-media {
+  background: #e0d7c0;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  min-height: 300px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+#lb-media img, #lb-media video {
+  width: 100%;
+  display: block;
+  max-height: 60vh;
+  object-fit: contain;
+  background: #111;
+}
+#lb-media model-viewer {
+  width: 100%;
+  height: min(60vh, 460px);
+  background: radial-gradient(#efe5cf, #cfc2a4);
+}
+#lb-media .msg { padding: 30px; text-align: center; font-weight: bold; line-height: 1.6; }
+#lb-desc { margin-top: 12px; line-height: 1.5; }
+
+#lb-close {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: var(--coral);
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+/* ---------- 7. TOY MAGAZINE ---------- */
+
+/* Small button that stays in the corner so visitors can reopen the magazine */
+#mag-btn {
+  position: fixed;
+  left: 14px;
+  bottom: 18px;
+  z-index: 6;
+  background: var(--mustard);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 30px;
+  padding: 8px 18px;
+  font: bold 14px "Trebuchet MS", sans-serif;
+  box-shadow: 0 4px 0 var(--ink);
+  cursor: pointer;
+}
+#mag-btn:hover { background: var(--coral); color: #fff; }
+
+/* Dark backdrop behind the magazine */
+#magazine {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 22, 18, .82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 12;
+}
+#magazine[hidden] { display: none; }
+
+/* The magazine: tall like a real one, tilted a little, with a spine on the left */
+.mag-card {
+  position: relative;
+  width: min(90vw, 430px);
+  height: min(88vh, 610px);
+  display: flex;
+  flex-direction: column;
+  background: #f6eedb;                       /* paper */
+  border-radius: 4px 10px 10px 4px;
+  border: 3px solid var(--ink);
+  box-shadow: 14px 16px 0 rgba(0, 0, 0, .35);
+  transform: rotate(-1.5deg);
+  overflow: hidden;
+}
+
+/* Spine strip down the left side */
+.mag-card::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 26px;
+  background: linear-gradient(90deg, #b9745f, #d39a86 70%, #c98a78);
+  border-right: 3px solid var(--ink);
+  z-index: 3;
+}
+/* Two staples on the spine */
+.mag-card::after {
+  content: "";
+  position: absolute;
+  left: 7px; top: 22%;
+  width: 12px; height: 4px;
+  background: #b9b6ac;
+  border: 1px solid var(--ink);
+  box-shadow: 0 230px 0 #b9b6ac, 0 230px 0 1px var(--ink);
+  z-index: 4;
+}
+
+/* The page area scrolls if the text is long; space on the left leaves room for the spine */
+#mag-page {
+  flex: 1;
+  overflow: auto;
+  padding-left: 26px;
+}
+#mag-page.turn { animation: magTurn .35s ease-out; }   /* little page-flip */
+@keyframes magTurn {
+  from { opacity: 0; transform: translateX(26px) skewY(-1.5deg); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ----- COVER PAGE ----- */
+.cv {
+  min-height: 100%;
+  padding: 18px 22px 14px;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(rgba(0,0,0,.10) 2px, transparent 2.5px) 0 0 / 14px 14px,   /* halftone dots */
+    var(--coral);
+  color: var(--cream);
+}
+.cv-top {
+  display: flex;
+  justify-content: space-between;
+  font: bold 12px "Trebuchet MS", sans-serif;
+  letter-spacing: 3px;
+  border-top: 3px solid var(--cream);
+  border-bottom: 3px solid var(--cream);
+  padding: 5px 0;
+  margin-right: 40px;                         /* room for the close button */
+}
+.cv-title {
+  font-size: clamp(54px, 15vw, 76px);
+  line-height: .88;
+  margin: 18px 0 8px;
+  color: var(--cream);
+  text-shadow: 4px 4px 0 var(--ink);
+  letter-spacing: 1px;
+}
+.cv-burst {                                   /* the "starburst" sticker */
+  align-self: flex-end;
+  width: 128px; height: 128px;
+  display: grid; place-items: center;
+  text-align: center;
+  padding: 18px;
+  background: var(--mustard);
+  color: var(--ink);
+  font: bold 12px/1.2 "Trebuchet MS", sans-serif;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  transform: rotate(10deg);
+  box-shadow: 4px 4px 0 var(--ink);
+  margin: -4px 4px 6px 0;
+}
+.cv-line { font: bold 17px/1.3 "Trebuchet MS", sans-serif; margin-top: 4px; }
+.cv-sub  { font-size: 13px; line-height: 1.45; margin-top: 8px; color: #fff3e0; }
+.cv-bottom {
+  margin-top: auto;                           /* pushes this row to the bottom of the cover */
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-top: 12px;
+}
+.cv-price {
+  background: var(--cream);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  padding: 3px 14px;
+  font-weight: bold;
+  transform: rotate(-4deg);
+}
+.cv-barcode {                                 /* fake barcode */
+  width: 92px; height: 42px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 2px, #fff 2px 4px, var(--ink) 4px 5px, #fff 5px 8px);
+  border: 4px solid #fff;
+}
+
+/* ----- INSIDE PAGES ----- */
+.pg { padding: 20px 22px 12px; }
+.pg-run {                                     /* tiny running header like a real magazine */
+  display: flex;
+  justify-content: space-between;
+  font: bold 10px "Trebuchet MS", sans-serif;
+  letter-spacing: 2px;
+  color: #8a7a6a;
+  border-bottom: 2px solid var(--ink);
+  padding: 0 40px 5px 0;
+  margin-bottom: 14px;
+}
+.pg h2 {
+  font-size: 34px;
+  line-height: 1;
+  color: var(--plum);
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 6px solid var(--mustard);
+}
+.pg ul { list-style: none; margin: 0; padding: 0; }
+.pg li {
+  position: relative;
+  padding-left: 26px;
+  margin-bottom: 9px;
+  line-height: 1.45;
+  font-size: 15px;
+}
+.pg li::before {                              /* little star bullets */
+  content: "\2605";
+  position: absolute; left: 0; top: 0;
+  color: var(--coral);
+}
+.pg-tip {                                     /* boxed "tip" at the bottom of a page */
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: var(--sky);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  transform: rotate(-1deg);
+}
+
+/* ----- PAGE CONTROLS (a slim strip at the bottom) ----- */
+.mag-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px 10px 40px;
+  border-top: 2px dashed #b9a98f;
+  background: #efe3c9;
+  position: relative;
+  z-index: 2;
+}
+.mag-nav button {
+  font: bold 12px "Trebuchet MS", sans-serif;
+  letter-spacing: 1px;
+  border: 2px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+.mag-nav button:hover:not(:disabled) { background: var(--teal); color: #fff; }
+.mag-nav button:disabled { opacity: .3; cursor: default; }
+#mag-count { font: bold 12px "Trebuchet MS", sans-serif; letter-spacing: 2px; }
+
+/* Close button, in the top-right corner of the cover */
+#mag-close {
+  position: absolute;
+  right: 10px; top: 10px;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 5;
+}
+#mag-close:hover { background: var(--plum); color: #fff; }

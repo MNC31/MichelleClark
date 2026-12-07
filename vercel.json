@@ -1,8 +1,0 @@
-{
-  "rewrites": [
-    {
-      "source": "/",
-      "destination": "/A2-FutureTelling/homepage.html"
-    }
-  ]
-}

@@ -1,0 +1,54 @@
+.room {
+  position: relative;
+  height: calc(100dvh - 70px);
+  min-height: 560px;
+  overflow: hidden;
+  background: #1b1714;
+}
+.css-layer, .gl-layer { position: absolute; left: 0; top: 0; }
+.css-layer { z-index: 1; }
+.gl-layer  { z-index: 2; touch-action: none; }   /* the 3D view sits above the DOM and is cut open at the screen */
+.room.seated .gl-layer { pointer-events: none; } /* when seated, clicks reach the desktop underneath */
+
+/* Desktop DOM that is mapped onto the monitor (fixed 920x560 design size) */
+.screen-holder { width: 920px; height: 560px; visibility: hidden; }
+.screen-holder .screen {
+  width: 920px; height: 560px;
+  border-radius: 6px;
+  user-select: none;
+}
+.screen-holder.booting { animation: boot 1.3s steps(1, end) both; }
+@keyframes boot {
+  0% { opacity: 0; } 12% { opacity: 1; } 18% { opacity: .15; }
+  30% { opacity: .9; } 36% { opacity: .35; } 50%, 100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .screen-holder.booting { animation: none; } }
+
+.virtual-cursor {
+  position: absolute; z-index: 950; left: 0; top: 0;
+  width: 14px; height: 20px; background: #fff;
+  clip-path: polygon(0 0, 0 100%, 30% 76%, 52% 100%, 66% 92%, 44% 68%, 82% 68%);
+  filter: drop-shadow(1px 1px 0 #000);
+  pointer-events: none; display: none;
+}
+
+/* Controls above everything */
+.hud {
+  position: absolute; z-index: 10;
+  left: 50%; bottom: 44px; transform: translateX(-50%);
+  display: flex; gap: 10px;
+}
+.hud button, #static-toggle {
+  padding: 10px 16px;
+  border: 1px solid var(--taupe);
+  border-radius: 0;
+  color: var(--cream); background: #36302be8;
+  font: 10px monospace; letter-spacing: 2px;
+}
+.hud button:hover { background: #564849; }
+.hud-hint {
+  position: absolute; z-index: 10; left: 0; right: 0; bottom: 14px;
+  margin: 0; text-align: center; pointer-events: none;
+  color: var(--taupe); font: 8px monospace; letter-spacing: 2px;
+}
+.room.seated .hud-hint { opacity: 0; }

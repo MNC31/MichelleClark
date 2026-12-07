@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rewind Video &amp; Game Rental</title>
+  <link rel="stylesheet" href="video.css">
+  <!-- PDF.js draws the journal pages for the flip book -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back-link" href="../../homepage.html">&larr; Back to the plaza</a>
+  <h1>Rewind Video &amp; Game Rental</h1>
+  <p class="hint">Move your mouse to look around.</p>
+</header>
+
+<main class="viewport" id="viewport">
+    <div class="stage-wrap" id="stageWrap">
+        <div class="stage" id="stage">
+            <div class="scene" id="scene">
+                <div class="world" id="world" data-state="empty">
+
+                    <!-- FLOOR -->
+                    <div class="floor">
+                        <div class="rug"></div>
+                        <div class="shadow"></div>
+                    </div>
+
+                    <!-- CEILING -->
+                    <div class="ceiling">
+                        <i class="light" style="left:250px;top:500px"></i><i class="light" style="left:720px;top:500px"></i>
+                        <i class="light" style="left:250px;top:800px"></i><i class="light" style="left:720px;top:800px"></i>
+                    </div>
+
+                    <!-- LEFT WALL: archive + horror shelves -->
+                    <div class="wall-l">
+                        <div class="hot shelf-unit" style="left:430px;width:260px" role="button" tabindex="0" data-shelf="archive"></div>
+                        <div class="hot shelf-unit" style="left:730px;width:260px" role="button" tabindex="0" data-shelf="horror"></div>
+                    </div>
+
+                    <!-- RIGHT WALL: decor above the counter -->
+                    <div class="wall-r">
+                        <div class="neon sign">REWIND<small>VIDEO &amp; GAME RENTAL</small></div>
+                        <div class="poster"><b>NOW SHOWING</b><span>Everything<br>on these shelves</span></div>
+                        <div class="clock"><i></i><i></i></div>
+                    </div>
+
+                    <!-- BACK WALL: generative + systems shelves -->
+                    <div class="wall-b">
+                        <div class="neon sign-b">OPEN</div>
+                        <div class="hot shelf-unit" style="left:110px;width:320px" role="button" tabindex="0" data-shelf="generative"></div>
+                        <div class="hot shelf-unit" style="left:470px;width:320px" role="button" tabindex="0" data-shelf="systems"></div>
+                        <div class="staff-door"><span>STAFF<br>ONLY</span></div>
+                    </div>
+                </div>
+                <div class="hits" id="hits"></div>
+            </div>
+        </div>
+    </div>
+    <div class="nostalgia"></div>
+    <button class="back-front" id="backFront" hidden>&larr; Back to the front</button>
+</main>
+
+<div class="slip" id="slip" hidden></div>
+
+<!-- INSTRUCTIONS (text only) -->
+<div class="hud" id="hud" aria-live="polite"><p id="hudMsg"></p></div>
+
+<!-- SHELF CLOSE-UP -->
+<div class="overlay" id="shelfView" hidden>
+    <div class="panel sheet">
+        <div class="panel-head">
+            <div><h2 id="shelfTitle"></h2><p id="shelfBlurb"></p></div>
+            <button class="close" data-close="shelfView" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="sheet-body">
+            <div class="cases" id="cases"></div>
+            <div class="detail" id="detail"></div>
+        </div>
+    </div>
+</div>
+
+<!-- WATCH THE TAPE (black TV/VCR) -->
+<div class="overlay" id="tvView" hidden>
+    <div class="crt">
+        <div class="crt-top">
+            <span id="tvName"></span>
+            <span class="crt-btns">
+                <button id="tvToBook">&#128214; Journal book</button>
+                <button data-close="tvView">&#9167; Eject</button>
+            </span>
+        </div>
+
+        <div class="crt-screen" id="tvScreen">
+            <div class="frame-wrap" id="frameWrap"><iframe id="playFrame" title="Project sketch" allow="autoplay"></iframe></div>
+            <div class="scan"></div>
+        </div>
+
+        <div class="crt-bottom">
+            <span class="badge">REWIND</span>
+            <span class="vslot"></span>
+            <span class="vled"></span>
+            <span class="vlabel">VHS</span>
+            <p class="crt-hint" id="tvHint"></p>
+        </div>
+    </div>
+</div>
+
+<!-- THE JOURNAL BOOK (flip pages) -->
+<div class="overlay" id="bookView" hidden>
+    <div class="bookwrap">
+        <div class="book-bar">
+            <h3 id="bookHead"></h3>
+            <div class="chapters" id="chapters"></div>
+            <button class="close" data-close="bookView" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="flip-stage" id="flipStage">
+            <div class="flipbook" id="flipbook">
+                <div class="pg left" id="pgL"></div>
+                <div class="pg right" id="pgR"></div>
+                <div class="spine"></div>
+            </div>
+
+            <iframe id="pdfFrame" class="pdf-fallback" title="Design journal" hidden></iframe>
+            <p class="nojournal" id="noJournal" hidden>No journal PDF is in this book yet.</p>
+            <div class="cover" id="cover"><span>DESIGN JOURNAL</span><em id="coverTitle"></em></div>
+        </div>
+
+        <div class="book-ctl">
+            <button id="prevBtn">&lsaquo; Prev</button>
+            <span id="pageInfo"></span>
+            <button id="nextBtn">Next &rsaquo;</button>
+            <a id="pdfLink" target="_blank" rel="noopener">Open the PDF in a new tab</a>
+        </div>
+    </div>
+</div>
+
+<!-- GRAND OPENING FLYER (opens first, then lives in the bottom-left corner) -->
+<div class="overlay" id="flyerView" hidden>
+    <article class="flyer" role="dialog" aria-labelledby="flyerTitle">
+        <button class="close flyer-x" data-close="flyerView" aria-label="Close flyer">&times;</button>
+        <i class="tape-strip l"></i><i class="tape-strip r"></i>
+
+        <header class="fl-head">
+        <p class="fl-star">&#9733; &nbsp; GRAND OPENING &nbsp; &#9733;</p>
+        <h2 id="flyerTitle">REWIND</h2>
+        <p class="fl-sub">VIDEO &amp; GAME RENTAL</p>
+        </header>
+
+        <p class="fl-tag">Be kind. Rewind.</p>
+        <p class="fl-lead">
+            Welcome! This store hosts all projects made from my computer graphics class.
+            Go rent out a tape to interact with a project, or read its design journal to see how it was made.
+            <b><em>All creations were made by me, Michelle Clark, during the Fall 2026 Semester at Duke Kunshan University</em></b>
+        </p>
+
+        <div class="fl-cols">
+        <section>
+            <h3>How to rent</h3>
+            <ol>
+            <li><b>Look around.</b> Move your mouse to turn your head.</li>
+            <li><b>Pick a shelf.</b> Click one to walk up and browse its tapes.</li>
+            <li><b>Grab a tape.</b> Click it to read about it, then head to the counter on the right.</li>
+            <li><b>Check it out.</b> Click your tape on the counter.</li>
+            </ol>
+        </section>
+        <section>
+            <h3>At the counter</h3>
+            <ul>
+            <li><b>The TV</b> plays the project live.</li>
+            <li><b>The design journal</b> shows how it was made. Click a page or use the arrow keys to turn it.</li>
+            <li><b>The returns bin</b> takes your tape back so you can pick another.</li>
+            <li><b>The arrow</b> at the top left walks you back to the front.</li>
+            </ul>
+        </section>
+        </div>
+
+        <section class="fl-shelves">
+            <h3>On the shelves</h3>
+            <p>New &amp; Generative &bull; Systems &amp; Simulation &bull; Data &amp; Archive &bull; Horror &amp; Mystery</p>
+            <p class="fl-small">Blank tapes are coming soon.</p>
+        </section>
+
+        <p class="fl-deal">&#127871; Free popcorn with every rental* <small>*imaginary popcorn, no refunds</small></p>
+
+        <div class="fl-foot">
+            <button class="fl-go" data-close="flyerView">Step inside &rsaquo;</button>
+            <p>Lost this flyer? It stays in the bottom-left corner. Click it any time.</p>
+        </div>
+    </article>
+</div>
+
+<!-- the flyer, pinned in the bottom-left corner -->
+<button class="flyer-tab" id="flyerTab" aria-label="Open the grand opening flyer">
+    <span class="ft-star">&#9733;</span><b>GRAND<br>OPENING</b><em>flyer</em>
+</button>
+
+<script src="video.js"></script>
+
+</body>
+</html> 

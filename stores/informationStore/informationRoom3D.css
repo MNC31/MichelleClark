@@ -1,0 +1,111 @@
+[hidden] { display: none !important; }
+
+.booth-bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  padding: 14px 24px; font: 11px monospace;
+}
+.booth-bar .unit-label { float: none; margin: 0; }
+
+.room {
+  position: relative;
+  height: calc(100dvh - 52px);
+  min-height: 560px;
+  overflow: hidden;
+  background: #1b1714;
+}
+.css-layer, .gl-layer { position: absolute; left: 0; top: 0; }
+.css-layer { z-index: 1; }
+.gl-layer  { z-index: 2; touch-action: none; }
+
+/* the board keeps its original look; only the scrolling wrapper is neutralised */
+.room .board-viewport { max-width: none; margin: 0; padding: 0; overflow: visible; }
+.board-holder  { width: 1172px; }
+.news-holder   { width: 720px;  height: 980px; }
+.resume-holder { width: 620px;  height: 820px; }
+
+/* ---------- newspaper ---------- */
+.newspaper {
+  width: 720px; height: 980px; padding: 28px 34px;
+  overflow: hidden; color: #2a2420;
+  background: repeating-linear-gradient(0deg, #0000 0 3px, #66594f08 3px 4px), #d6cfc3;
+  border: 1px solid #66594f;
+  font-family: Georgia, serif; user-select: none;
+}
+.news-masthead { text-align: center; border-bottom: 4px double #36302b; padding-bottom: 12px; }
+.news-masthead h2 { margin: 6px 0; font: italic 700 68px/1 Georgia, serif; letter-spacing: -2px; }
+.news-top { margin: 0; font: 10px monospace; letter-spacing: 2px; }
+.news-lead { padding: 22px 0 18px; border-bottom: 1px solid #66594f; }
+.news-lead h3 { margin: 0 0 6px; font: 700 40px/1.1 Georgia, serif; }
+.news-byline { margin: 0 0 12px; font: 10px monospace; letter-spacing: 2px; color: #564849; }
+.news-lead p:last-child { margin: 0; font-size: 17px; line-height: 1.55; }
+.news-cols { column-count: 3; column-gap: 24px; column-rule: 1px solid #66594f66; padding-top: 18px; }
+.news-cols section { break-inside: avoid; margin-bottom: 18px; }
+.news-cols h4 { margin: 0 0 6px; font: 700 15px Georgia, serif; text-transform: uppercase; letter-spacing: 1px; color: #8e4e46; }
+.news-cols p { margin: 0; font-size: 14px; line-height: 1.55; }
+.news-quote { padding: 12px; border: 3px double #8e4e46; text-align: center; }
+.news-quote p { font: italic 20px/1.3 Georgia, serif; }
+.news-quote span { display: block; margin-top: 8px; font: 10px monospace; }
+.news-foot { position: absolute; left: 34px; right: 34px; bottom: 22px; padding-top: 8px; border-top: 1px solid #66594f; text-align: center; font: 9px monospace; letter-spacing: 3px; }
+.newspaper { position: relative; }
+
+/* ---------- mock resume ---------- */
+.resume {
+  position: relative; width: 620px; height: 820px; overflow: hidden;
+  display: flex; flex-direction: column;
+  color: #36302b; background: #efeee7;
+  font-family: Georgia, serif; user-select: none;
+  border: 1px solid #66594f;
+}
+.resume-form-bar {
+  display: flex; justify-content: space-between; padding: 12px 22px;
+  color: #ccc4b8; background: #564849; font: 11px monospace; letter-spacing: 2px;
+}
+.resume-top { display: flex; gap: 24px; padding: 26px 26px 20px; border-bottom: 2px solid #36302b; }
+.resume-photo-wrap { flex: none; width: 160px; height: 200px; border: 4px double #66594f; background: #a09386; overflow: hidden; }
+.resume-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+.resume-photo.placeholder { display: grid; place-items: center; color: #ccc4b8; font: italic 80px Georgia, serif; }
+.resume-id h2 { margin: 10px 0 8px; font: normal 46px/1 Georgia, serif; letter-spacing: -1px; }
+.resume-title { margin: 0 0 14px; font: 15px/1.4 Georgia, serif; color: #8e4e46; }
+.resume-meta { margin: 0; font: 12px/1.7 monospace; }
+.resume-body { display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; padding: 22px 26px; }
+.resume-body h3 { margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #66594f; font: 11px monospace; letter-spacing: 3px; color: #564849; }
+.resume-body h3:first-child { margin-top: 0; }
+.resume-body p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.chips li { padding: 5px 9px; border: 1px solid #66594f; background: #ccc4b8; font: 12px monospace; }
+.resume-stamp {
+  position: absolute; right: 34px; bottom: 40px; padding: 8px 18px;
+  border: 4px solid #8e4e46; color: #8e4e46; font: 700 30px monospace; letter-spacing: 4px;
+  transform: rotate(-12deg); opacity: 0.75;
+}
+
+/* ---------- controls ---------- */
+.hud-context button, .hud-context a {
+  padding: 9px 13px; border: 1px solid #a09386; color: #ccc4b8; background: #36302be8;
+  font: 10px monospace; letter-spacing: 1.5px; text-decoration: none; cursor: pointer;
+}
+.hud-context button:hover, .hud-context a:hover { background: #564849; }
+
+.hud-context {
+  position: absolute; z-index: 10; left: 50%; bottom: 108px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; max-width: 96%;
+}
+.hud-context p {
+  margin: 0; max-width: 520px; padding: 8px 12px;
+  color: #ccc4b8; background: #36302be8; border: 1px solid #a09386;
+  font: 10px/1.6 monospace;
+}
+
+.hud-hint {
+  position: absolute; z-index: 10; left: 50%; bottom: 14px; transform: translateX(-50%);
+  margin: 0; padding: 8px 14px; width: max-content; max-width: 94%;
+  text-align: center; color: #ccc4b8; background: #36302be8; border: 1px solid #a09386;
+  font: 10px/1.5 monospace; letter-spacing: 1.5px; pointer-events: none;
+}
+
+.back-btn {
+  position: absolute; z-index: 10; left: 50%; bottom: 62px; transform: translateX(-50%);
+  padding: 11px 18px; border: 1px solid #a09386; color: #ccc4b8; background: #36302be8;
+  font: 10px monospace; letter-spacing: 2px; cursor: pointer;
+}
+.back-btn:hover { background: #564849; }
