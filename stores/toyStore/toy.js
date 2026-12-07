@@ -2,8 +2,8 @@
 const HOME_URL = '../../homepage.html';
 
 // assets
-const MEDIA_DIR  = '../../assets/3DprojectMedia/';   // pictures and videos
-const MODEL_DIR  = '../../assets/models/';           // .glb models
+const MEDIA_DIR  = 'assets/3DprojectMedia/';   // pictures and videos
+const MODEL_DIR  = 'assets/models/';           // .glb models
 
 
 /*
